@@ -80,15 +80,34 @@ jobs:
 
       - name: 5. Build & Push Bootc OCI Image to GHCR
         run: |
-          podman build -t "${{ steps.meta.outputs.image_ref }}:latest" -f Containerfile .
-          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ghcr.io -u "${{ github.actor }}" --password-stdin
-          podman push "${{ steps.meta.outputs.image_ref }}:latest"
+          sudo podman build -t "${{ steps.meta.outputs.image_ref }}:latest" -f Containerfile .
+          echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          sudo podman push "${{ steps.meta.outputs.image_ref }}:latest"
 
-      - name: 6. Package Full Bootable ISO via ublue-os/titanoboa
-        uses: ublue-os/titanoboa@main
-        with:
-          image-ref: '${{ steps.meta.outputs.image_ref }}:latest'
-          iso-dest: '${{ github.workspace }}/zenkios-2026.3-x86_64.iso'
+      - name: 6. Package Full Offline Bootable ISO via bootc-image-builder
+        run: |
+          mkdir -p bib-output
+          cat <<'EOF' > /tmp/bib-config.toml
+          [customizations.installer.kickstart]
+          contents = ""
+          EOF
+          sudo podman run --rm --privileged \
+            --pull=newer \
+            --security-opt label=disable \
+            -v /tmp/bib-config.toml:/config.toml:ro \
+            -v "${{ github.workspace }}/bib-output:/output" \
+            -v /var/lib/containers/storage:/var/lib/containers/storage \
+            quay.io/centos-bootc/bootc-image-builder:latest \
+            --type anaconda-iso \
+            --rootfs btrfs \
+            --local \
+            --config /config.toml \
+            "${{ steps.meta.outputs.image_ref }}:latest"
+          ISO_SRC=$(find bib-output -type f -name '*.iso' | head -n 1)
+          test -n "$ISO_SRC"
+          sudo mv "$ISO_SRC" "${{ github.workspace }}/zenkios-2026.3-x86_64.iso"
+          sudo chown "$(id -u):$(id -g)" "${{ github.workspace }}/zenkios-2026.3-x86_64.iso"
+          sudo rm -rf bib-output /tmp/bib-config.toml
 
       - name: 7. Prepare 0d Release Assets (Auto-Split if > 1.8GB for GitHub Free Limit)
         run: |
@@ -99,6 +118,7 @@ jobs:
           if [ "1" = "1" ] || [ "$ISO_BYTES" -gt 1887436800 ]; then
             split -b 1800M -d -a 3 "$ISO_FILE" "release-assets/zenkios-2026.3-x86_64.iso.part."
             cp scripts/merge-iso.bat release-assets/merge-iso.bat
+            rm -f "$ISO_FILE"
           else
             mv "$ISO_FILE" release-assets/
           fi

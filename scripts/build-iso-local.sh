@@ -17,12 +17,27 @@ fi
 echo ">>> Kiem tra cong cu build..."
 command -v podman >/dev/null || { echo "Vui long cai podman: sudo apt install podman"; exit 1; }
 chmod +x config/*.sh
-podman build -t localhost/zenkios:latest -f Containerfile .
-mkdir -p output
+sudo podman build -t localhost/zenkios:latest -f Containerfile .
+mkdir -p output/bib-work
+cat <<'EOF' > output/bib-config.toml
+[customizations.installer.kickstart]
+contents = ""
+EOF
 sudo podman run --rm --privileged \
-  -v "$(pwd)/output:/output" \
+  --pull=newer \
+  --security-opt label=disable \
+  -v "$(pwd)/output/bib-config.toml:/config.toml:ro" \
+  -v "$(pwd)/output/bib-work:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \
-  ghcr.io/ublue-os/titanoboa:latest \
-  --image-ref "containers-storage:localhost/zenkios:latest" \
-  --iso-dest "/output/zenkios-2026.3-x86_64.iso"
+  quay.io/centos-bootc/bootc-image-builder:latest \
+  --type anaconda-iso \
+  --rootfs btrfs \
+  --local \
+  --config /config.toml \
+  localhost/zenkios:latest
+ISO_SRC=$(find output/bib-work -type f -name '*.iso' | head -n 1)
+test -n "$ISO_SRC"
+sudo mv "$ISO_SRC" "output/zenkios-2026.3-x86_64.iso"
+sudo chown "$(id -u):$(id -g)" "output/zenkios-2026.3-x86_64.iso"
+sudo rm -rf output/bib-work output/bib-config.toml
 echo ">>> Hoan tat! File ISO nam trong thu muc ./output/"

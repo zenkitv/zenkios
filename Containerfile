@@ -24,7 +24,7 @@ RUN dnf5 -y install dnf5-plugins && \
     \
     dnf5 clean all
 
-# Titanoboa container-native ISO contract
+# Bootc ISO metadata
 RUN mkdir -p /usr/lib/bootc-image-builder && cat <<'EOF' > /usr/lib/bootc-image-builder/iso.yaml
 label: "ZENKIOS_20263"
 grub2:

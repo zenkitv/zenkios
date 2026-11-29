@@ -308,7 +308,7 @@
         },
         "builder": {
           "enum": [
-            "titanoboa",
+            "bootc-image-builder",
             "mkksiso",
             "live-build",
             "archiso"

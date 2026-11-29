@@ -6,5 +6,5 @@ os: {primary_only: true, engine: bootc-kinoite, sched: "scx_lavd->eevdf", fs: bt
 ux: {theme: modern-win11, win_logic: true, keys: [Meta+E, Meta+D, Meta+V, Ctrl+Shift+Esc, Meta+C], ime: fcitx5_wl_x11, ext_ntfs: usb_auto, oobe: true}
 apps: {exe_strategy: lazy-exe-sandbox, flatpak: [chromium-pwa, xnview, darktable], pwa: photopea+adobe_web, lazy_exe: true, kvm_ondemand: false, retry: nm_online_simple}
 ai_host: {mode: cloud-env-only, local_models: false, os_map: true, cli_pack: true, mcp_hub: true, mcp_tier: workspace-ops, github_free_suite: true, tools: [os-map, zenki-ctx, pure-py-mcp:workspace-ops, github-mcp+models-free, opencode], default_client: opencode, ydotool: /run/ydotool/socket, vram: 0}
-ci: {delivery: gh-split-release, builder: titanoboa, oci_lower: true, split_mb: 1800, verify: sigstore_attestation+ps_sha256, immutable_release: true}
+ci: {delivery: gh-split-release, builder: bootc-image-builder, oci_lower: true, split_mb: 1800, verify: sigstore_attestation+ps_sha256, immutable_release: true}
 rules: {diff: unified-only, gates: [jsonschema, shellcheck, actionlint, bootc-lint, bash-n]}
