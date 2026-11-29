@@ -1,0 +1,8 @@
+# /etc/zenki/OS-MAP.yaml — Read this FIRST instead of probing hardware (~155 tokens)
+os: {name: ZenkiOS, ver: 2026.3, primary_os: true, base: bootc-kinoite, pkg: bootc+flatpak, immutable: true}
+hw: {host: zenki, cpu: "Intel Core i7-10850H (6C/12T, Comet Lake-H) x86_64-v3", ram_gb: 32, nvme_gb: 477}
+gpu: {igpu: "Intel UHD (KWin Wayland)", dgpu: "Quadro T1000 4GB (zenki-gpu-run)", isolated: true, env: /run/zenki/gpu.env}
+paths: {bin: /usr/bin, libexec: /usr/libexec/zenki, projects: "~/Projects", creative: "~/Pictures"}
+ai_policy: {local_models: false, vram_mb: 0, mcp_tier: workspace-ops, github_models_free: true, github_mcp: true, cli: "rg,fd,jq,yq,gh,wl-copy,zenki-ctx,zenki-doctor", mcp: /etc/zenki/mcp-servers.json}
+ux_apps: {theme: modern-win11, win_keys: true, exe_strategy: lazy-exe-sandbox, lazy_exe: true, web_pwa: true}
+rules: ["Prefer rg/fd/zenki-ctx over find/cat", "Use zenki-doctor instead of probing HW", "Never install local LLM weights", "Output unified diffs"]

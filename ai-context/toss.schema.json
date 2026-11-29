@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TOSS v6 Strict OS Contract (Primary Cloud-AI-Agent OS)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "hw",
+    "os",
+    "ux",
+    "apps",
+    "ai_host",
+    "ci",
+    "rules"
+  ],
+  "properties": {
+    "schema": {
+      "const": "toss/v6"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$"
+    },
+    "hw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "arch",
+        "ram",
+        "nvme",
+        "igpu",
+        "dgpu",
+        "gpu_split",
+        "drm_modeset"
+      ],
+      "properties": {
+        "host": {
+          "type": "string"
+        },
+        "arch": {
+          "enum": [
+            "x86_64-v2",
+            "x86_64-v3",
+            "x86_64-v4"
+          ]
+        },
+        "ram": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "nvme": {
+          "type": "integer",
+          "minimum": 32
+        },
+        "igpu": {
+          "const": "0x8086"
+        },
+        "dgpu": {
+          "type": "string",
+          "pattern": "^0x10de@[0-9]+$"
+        },
+        "gpu_split": {
+          "type": "boolean"
+        },
+        "drm_modeset": {
+          "const": true
+        }
+      }
+    },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_only",
+        "engine",
+        "sched",
+        "fs",
+        "zram",
+        "paths",
+        "rtd3",
+        "pkgs"
+      ],
+      "properties": {
+        "primary_only": {
+          "type": "boolean"
+        },
+        "engine": {
+          "enum": [
+            "bootc-kinoite",
+            "ubuntu-livebuild",
+            "archiso-cachyos"
+          ]
+        },
+        "sched": {
+          "enum": [
+            "scx_lavd->eevdf",
+            "bore->eevdf",
+            "eevdf-lts->eevdf"
+          ]
+        },
+        "fs": {
+          "enum": [
+            "btrfs-zstd-1",
+            "ext4"
+          ]
+        },
+        "zram": {
+          "enum": [
+            0,
+            0.25,
+            0.5
+          ]
+        },
+        "paths": {
+          "enum": [
+            "ostree_usr",
+            "legacy_local"
+          ]
+        },
+        "rtd3": {
+          "type": "boolean"
+        },
+        "pkgs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "ux": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "win_logic",
+        "keys",
+        "ime",
+        "ext_ntfs",
+        "oobe"
+      ],
+      "properties": {
+        "theme": {
+          "enum": [
+            "modern-win11",
+            "classic-win10",
+            "minimal-glass"
+          ]
+        },
+        "win_logic": {
+          "type": "boolean"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 5
+        },
+        "ime": {
+          "enum": [
+            "fcitx5_wl_x11",
+            "none"
+          ]
+        },
+        "ext_ntfs": {
+          "enum": [
+            "usb_auto",
+            "off"
+          ]
+        },
+        "oobe": {
+          "type": "boolean"
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exe_strategy",
+        "flatpak",
+        "pwa",
+        "lazy_exe",
+        "kvm_ondemand",
+        "retry"
+      ],
+      "properties": {
+        "exe_strategy": {
+          "enum": [
+            "web-pwa-only",
+            "lazy-exe-sandbox",
+            "ondemand-kvm"
+          ]
+        },
+        "flatpak": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "chromium-pwa",
+              "xnview",
+              "darktable"
+            ]
+          }
+        },
+        "pwa": {
+          "enum": [
+            "photopea+adobe_web",
+            "none"
+          ]
+        },
+        "lazy_exe": {
+          "type": "boolean"
+        },
+        "kvm_ondemand": {
+          "type": "boolean"
+        },
+        "retry": {
+          "const": "nm_online_simple"
+        }
+      }
+    },
+    "ai_host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "local_models",
+        "os_map",
+        "cli_pack",
+        "mcp_hub",
+        "mcp_tier",
+        "github_free_suite",
+        "tools",
+        "default_client",
+        "ydotool",
+        "vram"
+      ],
+      "properties": {
+        "mode": {
+          "const": "cloud-env-only"
+        },
+        "local_models": {
+          "const": false
+        },
+        "os_map": {
+          "type": "boolean"
+        },
+        "cli_pack": {
+          "type": "boolean"
+        },
+        "mcp_hub": {
+          "type": "boolean"
+        },
+        "mcp_tier": {
+          "enum": [
+            "read-only",
+            "workspace-ops",
+            "desktop-assisted"
+          ]
+        },
+        "github_free_suite": {
+          "type": "boolean"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "default_client": {
+          "enum": [
+            "opencode",
+            "aider",
+            "goose",
+            "claude-code"
+          ]
+        },
+        "ydotool": {
+          "const": "/run/ydotool/socket"
+        },
+        "vram": {
+          "const": 0
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivery",
+        "builder",
+        "oci_lower",
+        "split_mb",
+        "verify",
+        "immutable_release"
+      ],
+      "properties": {
+        "delivery": {
+          "enum": [
+            "gh-split-release",
+            "thin-bootc-iso",
+            "local-script"
+          ]
+        },
+        "builder": {
+          "enum": [
+            "titanoboa",
+            "mkksiso",
+            "live-build",
+            "archiso"
+          ]
+        },
+        "oci_lower": {
+          "const": true
+        },
+        "split_mb": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1950
+        },
+        "verify": {
+          "enum": [
+            "ps_sha256",
+            "sigstore_attestation+ps_sha256"
+          ]
+        },
+        "immutable_release": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diff",
+        "gates"
+      ],
+      "properties": {
+        "diff": {
+          "enum": [
+            "unified-only",
+            "single-file"
+          ]
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      }
+    }
+  }
+}
