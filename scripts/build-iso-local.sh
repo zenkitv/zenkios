@@ -23,9 +23,11 @@ cat <<'EOF' > output/bib-config.toml
 [customizations.installer.kickstart]
 contents = ""
 EOF
+sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
 sudo podman run --rm --privileged \
   --pull=newer \
   --security-opt label=disable \
+  --security-opt apparmor=unconfined \
   -v "$(pwd)/output/bib-config.toml:/config.toml:ro" \
   -v "$(pwd)/output/bib-work:/output" \
   -v /var/lib/containers/storage:/var/lib/containers/storage \

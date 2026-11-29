@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   preflight-lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: 1. Checkout Config for Preflight Validation
         uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   build-and-release-iso:
     needs: preflight-lint
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: 1. Free GitHub Runner Disk Space (Prevent ENOSPC)
         run: |
@@ -80,6 +80,7 @@ jobs:
 
       - name: 5. Build & Push Bootc OCI Image to GHCR
         run: |
+          command -v podman >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y podman)
           sudo podman build -t "${{ steps.meta.outputs.image_ref }}:latest" -f Containerfile .
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           sudo podman push "${{ steps.meta.outputs.image_ref }}:latest"
@@ -91,9 +92,11 @@ jobs:
           [customizations.installer.kickstart]
           contents = ""
           EOF
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 2>/dev/null || true
           sudo podman run --rm --privileged \
             --pull=newer \
             --security-opt label=disable \
+            --security-opt apparmor=unconfined \
             -v /tmp/bib-config.toml:/config.toml:ro \
             -v "${{ github.workspace }}/bib-output:/output" \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
