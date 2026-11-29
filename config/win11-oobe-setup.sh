@@ -470,11 +470,11 @@ if __name__ == "__main__":
 EOF
 chmod +x "/usr/libexec/zenki/zenki_desktop_mcp.py"
 
-cat <<EOF > /etc/zenki/mcp-servers.json
+cat <<'EOF' > /etc/zenki/mcp-servers.json
 {
   "mcpServers": {
     "zenki-host": {
-      "command": "/usr/libexec/zenki/zenki_desktop_mcp.py",
+      "command": "__ZENKI_LIBEXEC__/zenki_desktop_mcp.py",
       "args": []
     },
     "github": {
@@ -487,6 +487,7 @@ cat <<EOF > /etc/zenki/mcp-servers.json
   }
 }
 EOF
+sed -i "s|__ZENKI_LIBEXEC__|/usr/libexec/zenki|g" /etc/zenki/mcp-servers.json
 
 # On-Demand Cloud AI CLI Installer (0 local models) + Workspace Launcher (Meta+C)
 cat <<'EOF' > "/usr/bin/zenki-ai-cli-install"
@@ -537,9 +538,13 @@ chmod +x "/usr/bin/zenki-ai-cli-install"
 cat <<EOF > "/usr/bin/zenki-ai-workspace"
 #!/usr/bin/env bash
 set -euo pipefail
+ZENKI_DEFAULT_BIN="opencode"
+ZENKI_DEFAULT_CLIENT="opencode"
+ZENKI_GH_HINT="  (hoac gh-models free tier: https://models.github.ai/inference)"
+EOF
+cat <<'EOF' >> "/usr/bin/zenki-ai-workspace"
 export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
-ENV_FILE="$HOME/.config/zenki-ai.env"
-if [ -f "$ENV_FILE" ]; then
+if [ -f "$HOME/.config/zenki-ai.env" ]; then
   while IFS= read -r _zenki_line || [ -n "$_zenki_line" ]; do
     case "$_zenki_line" in
       ''|\#*) continue ;;
@@ -556,21 +561,21 @@ if [ -f "$ENV_FILE" ]; then
         export "$_zenki_k=$_zenki_v"
         ;;
     esac
-  done < "$ENV_FILE"
+  done < "$HOME/.config/zenki-ai.env"
   unset _zenki_line _zenki_k _zenki_v
 fi
 
 TARGET_DIR="${1:-$HOME/Projects}"
 mkdir -p "$TARGET_DIR"
 
-if command -v "opencode" >/dev/null 2>&1; then
-  if [ "opencode" = "aider" ]; then
-    exec konsole --workdir "$TARGET_DIR" -e "opencode" --read /etc/zenki/OS-MAP.yaml
+if command -v "$ZENKI_DEFAULT_BIN" >/dev/null 2>&1; then
+  if [ "$ZENKI_DEFAULT_CLIENT" = "aider" ]; then
+    exec konsole --workdir "$TARGET_DIR" -e "$ZENKI_DEFAULT_BIN" --read /etc/zenki/OS-MAP.yaml
   else
-    exec konsole --workdir "$TARGET_DIR" -e "opencode"
+    exec konsole --workdir "$TARGET_DIR" -e "$ZENKI_DEFAULT_BIN"
   fi
 else
-  exec konsole --workdir "$TARGET_DIR" -e bash -c "cat /etc/zenki/OS-MAP.yaml; echo ''; echo 'San sang cho Cloud AI Agent (rg, fd, jq, gh, zenki-ctx, zenki-doctor, MCP: /etc/zenki/mcp-servers.json).'; echo 'Chay: zenki-ai-cli-install opencode  (hoac gh-models free tier: https://models.github.ai/inference)'; exec bash"
+  exec konsole --workdir "$TARGET_DIR" -e bash -c "cat /etc/zenki/OS-MAP.yaml; echo ''; echo 'San sang cho Cloud AI Agent (rg, fd, jq, gh, zenki-ctx, zenki-doctor, MCP: /etc/zenki/mcp-servers.json).'; echo 'Chay: zenki-ai-cli-install $ZENKI_DEFAULT_CLIENT$ZENKI_GH_HINT'; exec bash"
 fi
 EOF
 chmod +x "/usr/bin/zenki-ai-workspace"
