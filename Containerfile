@@ -24,23 +24,23 @@ RUN dnf5 -y install dnf5-plugins && \
     \
     dnf5 clean all
 
-# Bootc ISO metadata
-RUN mkdir -p /usr/lib/bootc-image-builder && cat <<'EOF' > /usr/lib/bootc-image-builder/iso.yaml
-label: "ZENKIOS_20263"
-grub2:
-  default: 0
-  timeout: 5
-  entries:
-    - name: "Khoi dong ZenkiOS 2026.3 (Live / Cai dat May Chinh)"
-      linux: "/images/pxeboot/vmlinuz"
-      initrd: "/images/pxeboot/initrd.img"
-EOF
+# Bootc ISO metadata (single-RUN printf for Podman 4.9 / Buildah compatibility)
+RUN mkdir -p /usr/lib/bootc-image-builder && printf '%s\n' \
+      'label: "ZENKIOS_20263"' \
+      'grub2:' \
+      '  default: 0' \
+      '  timeout: 5' \
+      '  entries:' \
+      '    - name: "Khoi dong ZenkiOS 2026.3 (Live / Cai dat May Chinh)"' \
+      '      linux: "/images/pxeboot/vmlinuz"' \
+      '      initrd: "/images/pxeboot/initrd.img"' \
+      > /usr/lib/bootc-image-builder/iso.yaml
 
-RUN mkdir -p /etc/zenki && cat <<'EOF' > /etc/zenki/flatpaks.list
-org.chromium.Chromium
-com.xnview.XnViewMP
-org.darktable.Darktable
-EOF
+RUN mkdir -p /etc/zenki && printf '%s\n' \
+      'org.chromium.Chromium' \
+      'com.xnview.XnViewMP' \
+      'org.darktable.Darktable' \
+      > /etc/zenki/flatpaks.list
 
 RUN chmod +x /tmp/gpu-thermal-zenki.sh /tmp/win11-oobe-setup.sh && \
     /tmp/gpu-thermal-zenki.sh && \
